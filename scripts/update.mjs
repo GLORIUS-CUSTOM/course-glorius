@@ -212,7 +212,7 @@ const codes = DEMO
   ? { ...Object.fromEntries(cfg.vendeurs.map((v, i) => [v.id, `demo${i + 1}`])), admin: ['demoadmin'] }
   : JSON.parse(process.env.CODES_ACCES || '{}');
 
-const vendeurPayload = (v) => {
+const basePayload = (v) => {
   const s = stats[v.id]; const total = cumulAt(v.id, k);
   return {
     role: 'vendeur', id: v.id, nom: v.nom, total, commandes: s.commandes,
@@ -221,10 +221,15 @@ const vendeurPayload = (v) => {
     objectifPerso, historique: s.semaines, semaines: done.map((w) => (w < debut ? debut : w)),
   };
 };
+const compagnie = { total: totalCompagnie, objectif: objectifMois, projection: k ? totalCompagnie / avancementAt(k) : 0 };
+// chiffresVisiblesPourTous : chaque vendeur voit aussi les chiffres de toute l'équipe.
+const vendeurPayload = (v) => cfg.chiffresVisiblesPourTous
+  ? { ...basePayload(v), equipe: { compagnie, vendeurs: cfg.vendeurs.map(basePayload) } }
+  : basePayload(v);
 const adminPayload = {
   role: 'admin',
-  compagnie: { total: totalCompagnie, objectif: objectifMois, projection: k ? totalCompagnie / avancementAt(k) : 0 },
-  vendeurs: cfg.vendeurs.map(vendeurPayload),
+  compagnie,
+  vendeurs: cfg.vendeurs.map(basePayload),
   nonAttribue: Object.entries(nonAttribue).map(([nom, total]) => ({ nom, total })),
   semaines: done.map((w) => (w < debut ? debut : w)),
 };
