@@ -1,7 +1,7 @@
 {
   "demo": false,
   "titre": "La Course GLORIUS",
-  "misAJour": "2026-12-07T23:51:01.929Z",
+  "misAJour": "2026-12-08T16:00:22.176Z",
   "saison": {
     "debut": "2026-12-01",
     "fin": "2026-12-31",
@@ -15,9 +15,9 @@
   },
   "compagniePct": null,
   "faits": {
-    "meneur": "pat",
+    "meneur": "alec",
     "serieTete": 1,
-    "sprint": "pat",
+    "sprint": "alec",
     "remontee": null,
     "remonteeRangs": 0,
     "photoFinish": false
@@ -30,9 +30,9 @@
       "animal": "tortue",
       "couleur": "#3d6b52",
       "couloir": 1,
-      "position": 0.1935483870967742,
+      "position": 0.08973231200776784,
       "positionPrec": 0,
-      "rang": 1,
+      "rang": 2,
       "rangPrec": null
     },
     {
@@ -42,7 +42,7 @@
       "animal": "elephant",
       "couleur": "#5d6876",
       "couloir": 2,
-      "position": 0,
+      "position": 0.06680332290430467,
       "positionPrec": 0,
       "rang": 3,
       "rangPrec": null
@@ -54,9 +54,9 @@
       "animal": "paresseux",
       "couleur": "#7a6248",
       "couloir": 3,
-      "position": 0,
+      "position": 0.1935483870967742,
       "positionPrec": 0,
-      "rang": 3,
+      "rang": 1,
       "rangPrec": null
     },
     {
@@ -66,9 +66,9 @@
       "animal": "abeille",
       "couleur": "#b8902c",
       "couloir": 4,
-      "position": 0.0204781391055788,
+      "position": 0.009494012299061386,
       "positionPrec": 0,
-      "rang": 2,
+      "rang": 4,
       "rangPrec": null
     },
     {
@@ -80,7 +80,7 @@
       "couloir": 5,
       "position": 0,
       "positionPrec": 0,
-      "rang": 3,
+      "rang": 5,
       "rangPrec": null
     }
   ]
