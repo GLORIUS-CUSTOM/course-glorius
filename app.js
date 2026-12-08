@@ -144,8 +144,9 @@
         horse.append(runner, tag);
       }
       if (unlocked?.role === 'vendeur' && unlocked.id === v.id) lane.classList.add('me');
-      if (unlocked?.role === 'admin') {
-        const a = unlocked.vendeurs.find((x) => x.id === v.id);
+      const team = unlocked?.role === 'admin' ? unlocked.vendeurs : unlocked?.equipe?.vendeurs;
+      if (team) {
+        const a = team.find((x) => x.id === v.id);
         const m = document.createElement('span'); m.className = 'lane-amt'; m.textContent = money(a?.total);
         run.append(m);
       }
@@ -225,7 +226,7 @@
   function renderMine() {
     const box = $('#mine'), adm = $('#admin');
     box.hidden = unlocked?.role !== 'vendeur';
-    adm.hidden = unlocked?.role !== 'admin';
+    adm.hidden = !(unlocked?.role === 'admin' || unlocked?.equipe);
     $('#unlock').hidden = !!unlocked;
     $('#who').hidden = !unlocked;
     if (!unlocked) return;
@@ -245,9 +246,11 @@
       $('#m-obj-sub').textContent = `de ta part de l’objectif (${money(u.objectifPerso)})`;
       $('#m-obj-bar').style.width = Math.min(100, (u.total / u.objectifPerso) * 100) + '%';
       $('#m-spark').innerHTML = sparkline(u.historique, u.semaines);
-    } else {
-      const a = unlocked, c = a.compagnie;
-      $('#who-name').textContent = 'Accès complet';
+    }
+    const a = unlocked.role === 'admin' ? unlocked : unlocked.equipe;
+    if (a) {
+      const c = a.compagnie;
+      if (unlocked.role === 'admin') $('#who-name').textContent = 'Accès complet';
       $('#a-total').textContent = money(c.total);
       $('#a-pct').textContent = pct(c.total / c.objectif) + ' de ' + money(c.objectif);
       $('#a-bar').style.width = Math.min(100, (c.total / c.objectif) * 100) + '%';
@@ -259,7 +262,7 @@
           <td>${money(u.moyenne)}</td><td>${u.commandes}</td><td>${money(u.panier)}</td></tr>`;
       }).join('');
       $('#a-rows').innerHTML = rows;
-      const na = a.nonAttribue || [];
+      const na = (unlocked.role === 'admin' && a.nonAttribue) || [];
       $('#a-na').hidden = !na.length;
       $('#a-na-list').textContent = na.map((n) => `${n.nom} : ${money(n.total)}`).join(' · ');
     }
