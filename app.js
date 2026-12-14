@@ -262,7 +262,7 @@
           <td>${money(u.moyenne)}</td><td>${u.commandes}</td><td>${money(u.panier)}</td></tr>`;
       }).join('');
       $('#a-rows').innerHTML = rows;
-      const na = (unlocked.role === 'admin' && a.nonAttribue) || [];
+      const na = a.nonAttribue || [];
       $('#a-na').hidden = !na.length;
       $('#a-na-list').textContent = na.map((n) => `${n.nom} : ${money(n.total)}`).join(' · ');
     }
