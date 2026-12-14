@@ -257,15 +257,16 @@ const basePayload = (v) => {
 const mesCommandes = (v) => listeCommandes.filter((o) => o.parts[v.id] !== undefined);
 const compagnie = { total: totalCompagnie, objectif: objectifMois, projection: k ? totalCompagnie / avancementAt(k) : 0 };
 // chiffresVisiblesPourTous : chaque vendeur voit aussi les chiffres de toute l'équipe.
+const naListe = Object.entries(nonAttribue).map(([nom, total]) => ({ nom, total }));
 const vendeurPayload = (v) => cfg.chiffresVisiblesPourTous
-  ? { ...basePayload(v), commandesListe: mesCommandes(v), equipe: { compagnie, vendeurs: cfg.vendeurs.map(basePayload), commandesListe: listeCommandes } }
+  ? { ...basePayload(v), commandesListe: mesCommandes(v), equipe: { compagnie, vendeurs: cfg.vendeurs.map(basePayload), commandesListe: listeCommandes, nonAttribue: naListe } }
   : { ...basePayload(v), commandesListe: mesCommandes(v) };
 const adminPayload = {
   role: 'admin',
   compagnie,
   vendeurs: cfg.vendeurs.map(basePayload),
   commandesListe: listeCommandes,
-  nonAttribue: Object.entries(nonAttribue).map(([nom, total]) => ({ nom, total })),
+  nonAttribue: naListe,
   semaines: done.map((w) => (w < debut ? debut : w)),
 };
 
