@@ -252,3 +252,9 @@ td:first-child { font: 400 15px/1 var(--f-body); }
   .bulb { animation: none; }
   .horse.running .limb-a, .horse.running .limb-b, .runner .wing, .horse.running .leg-a, .horse.running .leg-b, .horse.running .ear, .horse.running .tail { animation: none; }
 }
+
+/* ---------- commandes du mois ---------- */
+#c-filtre { font: inherit; margin-left: 6px; padding: 2px 6px; }
+.tag-partage { display: inline-block; margin-left: 6px; padding: 1px 6px; border: 1px solid currentColor; border-radius: 999px; font-size: 11px; opacity: .75; }
+#c-rows td:first-child { white-space: nowrap; }
+#cmds th:nth-child(3), #cmds td:nth-child(3), #cmds th:nth-child(4), #cmds td:nth-child(4) { text-align: left; }

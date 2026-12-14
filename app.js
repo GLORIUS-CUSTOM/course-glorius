@@ -267,6 +267,38 @@
       $('#a-na-list').textContent = na.map((n) => `${n.nom} : ${money(n.total)}`).join(' · ');
     }
   }
+  // ---------- commandes du mois ----------
+  const dateCourte = (d) => new Date(d + 'T12:00:00').toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' });
+  function renderOrders() {
+    const box = $('#cmds');
+    const equipe = unlocked?.role === 'admin' ? unlocked : unlocked?.equipe;
+    const liste = equipe?.commandesListe || unlocked?.commandesListe;
+    box.hidden = !liste;
+    if (!liste) return;
+    const sel = $('#c-filtre');
+    $('#c-filtre-wrap').hidden = !equipe;
+    if (equipe && !sel.options.length) {
+      sel.append(new Option('Toute l’équipe', ''));
+      race.vendeurs.forEach((v) => sel.append(new Option(v.nom, v.id)));
+      sel.value = unlocked.role === 'vendeur' ? unlocked.id : '';
+      sel.addEventListener('change', renderOrders);
+    }
+    const qui = equipe ? sel.value : unlocked.id;
+    const rows = qui ? liste.filter((o) => o.parts[qui] !== undefined) : liste;
+    $('#c-part-h').hidden = !qui;
+    const nom = (id) => (id === '?' ? 'Non relié' : byId(id)?.nom || id);
+    $('#c-rows').innerHTML = rows.map((o) => {
+      const ids = Object.keys(o.parts);
+      const attr = ids.length > 1
+        ? ids.map((id) => `${escapeHtml(nom(id))} (${money(o.parts[id])})`).join(' + ') + ' <span class="tag-partage">partagée</span>'
+        : escapeHtml(nom(ids[0] || '?'));
+      return `<tr><td>${escapeHtml(o.cmd)}</td><td>${dateCourte(o.date)}</td><td>${escapeHtml(o.client || '—')}</td>
+        <td>${attr}</td>${qui ? `<td>${money(o.parts[qui])}</td>` : ''}<td>${money(o.net)}</td><td>${money(o.total)}</td></tr>`;
+    }).join('') || '<tr><td colspan="7">Aucune commande ce mois-ci.</td></tr>';
+    const part = rows.reduce((t, o) => t + (qui ? o.parts[qui] || 0 : o.net), 0);
+    const avec = rows.reduce((t, o) => t + o.total, 0);
+    $('#c-total').textContent = `${rows.length} commande${rows.length > 1 ? 's' : ''} · ${qui ? 'part ' : ''}avant taxes ${money(part)} · total avec taxes des commandes ${money(avec)}`;
+  }
   const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // ---------- événements ----------
@@ -277,7 +309,7 @@
     if (!res) { msg.textContent = 'Code non reconnu. Vérifie les lettres et les chiffres, puis réessaie.'; return false; }
     unlocked = res; msg.textContent = '';
     if (remember) store.set('course-code', code);
-    renderMine(); renderTrack();
+    renderMine(); renderOrders(); renderTrack();
     return true;
   }
 
@@ -294,14 +326,20 @@
     });
     fillBulbs(); window.addEventListener('resize', fillBulbs);
     $('#demo').hidden = !race.demo;
-    $('#maj').textContent = 'Mis à jour le ' + new Date(race.misAJour).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' });
+    const majD = new Date(race.misAJour);
+    $('#maj').textContent = 'Mis à jour le ' + majD.toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' })
+      + (race.direct ? ' à ' + majD.toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' }) : '');
+    if (race.direct) {
+      $('#today-label').textContent = 'Aujourd’hui';
+      $('#legend').textContent = 'La course dure un mois : le ruban est gradué en jours du mois. Le cheval en tête court au rythme du calendrier ; les autres sont placés selon leurs ventes par rapport à lui. La course suit les ventes nettes avant taxes en direct : elle se met à jour toutes les 15 minutes environ pendant la journée. Une vente compte pour le vendeur attribué dans le POS. Le 1er du mois, on affiche le résultat final, puis une nouvelle course part le lendemain.';
+    }
     renderTote(); renderMine(); renderTrack();
 
     $('#unlock').addEventListener('submit', (e) => {
       e.preventDefault();
       unlock($('#code').value, $('#remember').checked);
     });
-    $('#logout').addEventListener('click', () => { unlocked = null; store.set('course-code', null); $('#code').value = ''; renderMine(); renderTrack(); });
+    $('#logout').addEventListener('click', () => { unlocked = null; store.set('course-code', null); $('#code').value = ''; renderMine(); renderOrders(); renderTrack(); });
     $('#replay').addEventListener('click', gallop);
     // Lien personnel : …/#c=CODE. Le code est retenu sur l'appareil.
     // Le code reste dans l'adresse pour que « Ajouter à l'écran d'accueil » l'emporte avec l'icône.

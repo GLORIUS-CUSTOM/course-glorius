@@ -95,6 +95,20 @@
     <p class="sub" id="a-na" hidden>Ventes non reliées à un vendeur de la course : <span id="a-na-list"></span></p>
   </section>
 
+  <section class="admin" id="cmds" hidden aria-label="Commandes du mois">
+    <div class="track-head">
+      <h2>Commandes du mois</h2>
+      <label class="sub" id="c-filtre-wrap">Vendeur <select id="c-filtre"></select></label>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Commande</th><th>Date</th><th>Client</th><th>Attribuée à</th><th id="c-part-h">Sa part</th><th>Avant taxes</th><th>Avec taxes</th></tr></thead>
+        <tbody id="c-rows"></tbody>
+      </table>
+    </div>
+    <p class="sub" id="c-total"></p>
+  </section>
+
   <section class="track-box" aria-label="La piste">
     <div class="track-head">
       <h2>La piste</h2>
@@ -108,7 +122,7 @@
       <ol class="lanes" id="lanes"></ol>
     </div>
     <div class="bulbs track-bulbs track-bulbs-bottom" aria-hidden="true"></div>
-    <p class="legend">La course dure un mois : le ruban est gradué en jours du mois. Le cheval en tête court au rythme du calendrier ; les autres sont placés selon leurs ventes par rapport à lui. Les chevaux avancent chaque lundi, selon les ventes nettes avant taxes de la semaine terminée. Le 1er du mois, on affiche le résultat final, puis une nouvelle course part le lendemain.</p>
+    <p class="legend" id="legend">La course dure un mois : le ruban est gradué en jours du mois. Le cheval en tête court au rythme du calendrier ; les autres sont placés selon leurs ventes par rapport à lui. Les chevaux avancent chaque lundi, selon les ventes nettes avant taxes de la semaine terminée. Le 1er du mois, on affiche le résultat final, puis une nouvelle course part le lendemain.</p>
   </section>
 
 </main>
