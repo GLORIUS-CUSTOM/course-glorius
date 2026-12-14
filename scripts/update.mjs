@@ -1,4 +1,4 @@
-// Mise à jour hebdomadaire de la course.
+// Mise à jour de la course (chaque lundi, ou en direct si config « direct »: true).
 // Lit les ventes nettes (avant taxes) par vendeur dans Shopify, calcule les positions,
 // écrit data/race.json (public : positions seulement) et data/vault.json (chiffres chiffrés).
 //
@@ -43,7 +43,9 @@ let terminee = refDate.slice(8) === '01';
 let debut = debutMois(terminee ? addDays(refDate, -1) : refDate);
 let fin = finMois(debut);
 // Dernier jour compté : la veille du 1er (course terminée), sinon le dernier dimanche.
-let coupure = terminee ? fin : addDays(mondayOf(refDate), -1);
+// Mode direct (config « direct »: true) : les ventes comptent jusqu'à aujourd'hui, semaine en cours comprise.
+const DIRECT = !!cfg.direct;
+let coupure = terminee ? fin : (DIRECT ? refDate : addDays(mondayOf(refDate), -1));
 if (coupure > fin) coupure = fin;
 // Avant la toute première course, les animaux attendent à la barrière.
 const premiere = cfg.saison.premiereSaison;
@@ -52,8 +54,10 @@ const joursMois = joursEntre(debut, fin) + 1;
 const allWeeks = [];
 for (let w = mondayOf(debut); w <= fin; w = addDays(w, 7)) allWeeks.push(w);
 const finSemaine = (w) => { const f = addDays(w, 6); return f > fin ? fin : f; };
+// Dernier jour compté d'une semaine (la semaine en cours s'arrête à aujourd'hui en mode direct).
+const finCompte = (w) => { const f = finSemaine(w); return f > coupure ? coupure : f; };
 // Part du mois écoulée à la fin de la n-ième semaine (0 à 1).
-const avancementAt = (n) => (n ? (joursEntre(debut, finSemaine(allWeeks[n - 1])) + 1) / joursMois : 0);
+const avancementAt = (n) => (n ? (joursEntre(debut, finCompte(allWeeks[n - 1])) + 1) / joursMois : 0);
 
 // ---------- Shopify ----------
 async function shopifyRows(sinceDate, untilDate) {
@@ -71,9 +75,8 @@ async function shopifyRows(sinceDate, untilDate) {
   if (!tokRes.ok) throw new Error(`Jeton Shopify refusé (${tokRes.status}) : ${await tokRes.text()}`);
   const { access_token } = await tokRes.json();
 
-  // Avec des réattributions, on lit aussi le numéro de commande pour pouvoir les déplacer.
-  const parCommande = Object.keys(REATTR).length > 0;
-  const q = `FROM sales SHOW net_sales, orders GROUP BY staff_member_name${parCommande ? ', order_name' : ''} TIMESERIES week SINCE ${sinceDate} UNTIL ${untilDate}`;
+  // Une ligne par jour, commande et vendeur : vendeur à la caisse et vendeur attribué dans le POS.
+  const q = `FROM sales SHOW net_sales, taxes, total_sales GROUP BY day, order_name, customer_name, staff_member_name, assisting_staff_member_name SINCE ${sinceDate} UNTIL ${untilDate} LIMIT 10000`;
   const res = await fetch(`https://${shop}/admin/api/${version}/graphql.json`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Shopify-Access-Token': access_token },
@@ -109,10 +112,21 @@ function demoRows(weeks) {
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const forces = [1.15, 0.95, 1.05, 0.8, 0.9];
   const rows = [];
+  const clients = ['Marc Tremblay', 'Julien Gagnon', 'Groupe Roy', 'Simon Côté', 'Éric Bouchard', 'Louis Gauthier', 'Atelier Morin'];
+  let no = 1001;
   for (const w of weeks) {
     cfg.vendeurs.forEach((v, i) => {
-      const sales = Math.round((6500 + rnd() * 9000) * forces[i % forces.length]);
-      rows.push({ week: w, staff_member_name: v.nom, net_sales: String(sales), orders: String(3 + Math.floor(rnd() * 8)) });
+      const n = 3 + Math.floor(rnd() * 5);
+      for (let j = 0; j < n; j++) {
+        const sales = Math.round(((1300 + rnd() * 2600) * forces[i % forces.length]) / 50) * 50;
+        const day = addDays(w, Math.floor(rnd() * 6));
+        const base = { day, order_name: '#' + no++, customer_name: clients[Math.floor(rnd() * clients.length)], staff_member_name: v.nom };
+        if (rnd() < 0.15) { // vente partagée avec un autre vendeur
+          const o = cfg.vendeurs[(i + 1) % cfg.vendeurs.length];
+          rows.push({ ...base, assisting_staff_member_name: v.nom, net_sales: String(sales / 2), total_sales: String((sales / 2) * 1.14975) });
+          rows.push({ ...base, assisting_staff_member_name: o.nom, net_sales: String(sales / 2), total_sales: String((sales / 2) * 1.14975) });
+        } else rows.push({ ...base, assisting_staff_member_name: null, net_sales: String(sales), total_sales: String(sales * 1.14975) });
+      }
     });
   }
   return rows;
@@ -136,12 +150,12 @@ async function encrypt(code, salt, payload) {
 
 // ---------- calcul ----------
 const today = refDate;
-const done = allWeeks.filter((w) => finSemaine(w) <= coupure); // semaines terminées
+const done = allWeeks.filter((w) => (DIRECT ? w <= coupure : finSemaine(w) <= coupure)); // semaines comptées
 const k = done.length;
 
 let rows = [];
 if (k > 0) {
-  rows = DEMO ? demoRows(done) : await shopifyRows(debut, finSemaine(done[k - 1]));
+  rows = DEMO ? demoRows(done) : await shopifyRows(debut, finCompte(done[k - 1]));
 }
 
 const byName = new Map();
@@ -151,19 +165,37 @@ const stats = Object.fromEntries(cfg.vendeurs.map((v) => [v.id, { semaines: Arra
 const nonAttribue = {};
 let totalCompagnie = 0;
 
+// Vendeur d'une ligne : réattribution de config.json, sinon vendeur attribué dans le POS,
+// sinon vendeur connecté à la caisse.
+const commandes = new Map();
 for (const row of rows) {
   const amount = Number(row.net_sales) || 0;
-  const orders = Number(row.orders) || 0;
-  const wi = weekIdx.get(mondayOf(String(row.week).slice(0, 10)));
-  if (wi === undefined || (!amount && !orders)) continue;
+  const avecTaxes = Number(row.total_sales) || 0;
+  const day = String(row.day || '').slice(0, 10);
+  const wi = weekIdx.get(mondayOf(day));
+  if (wi === undefined || (!amount && !avecTaxes)) continue;
   totalCompagnie += amount;
-  const name = (row.staff_member_name || '').trim();
+  const caisse = (row.staff_member_name || '').trim();
+  const attribue = (row.assisting_staff_member_name || '').trim();
   const cmd = row.order_name ? String(row.order_name).trim().replace(/^#?/, '#') : null;
-  const id = (cmd && REATTR[cmd]) || byName.get(name.toLowerCase());
-  if (!id) { nonAttribue[name || '(sans vendeur)'] = (nonAttribue[name || '(sans vendeur)'] || 0) + amount; continue; }
-  stats[id].semaines[wi] += amount;
-  stats[id].commandes += orders;
+  const id = (cmd && REATTR[cmd]) || byName.get(attribue.toLowerCase()) || byName.get(caisse.toLowerCase());
+  if (!id) { const n = attribue || caisse || '(sans vendeur)'; nonAttribue[n] = (nonAttribue[n] || 0) + amount; }
+  else stats[id].semaines[wi] += amount;
+  if (!cmd) continue;
+  const o = commandes.get(cmd) || { cmd, date: day, client: '', parts: {}, net: 0, total: 0 };
+  if (day < o.date) o.date = day;
+  if (!o.client && row.customer_name) o.client = String(row.customer_name).trim();
+  o.net += amount; o.total += avecTaxes;
+  const cle = id || '?';
+  o.parts[cle] = (o.parts[cle] || 0) + amount;
+  commandes.set(cmd, o);
 }
+const r2 = (x) => Math.round(x * 100) / 100;
+const listeCommandes = [...commandes.values()]
+  .map((o) => ({ ...o, net: r2(o.net), total: r2(o.total), parts: Object.fromEntries(Object.entries(o.parts).filter(([, a]) => Math.abs(a) >= 0.005).map(([i, a]) => [i, r2(a)])) }))
+  .filter((o) => Object.keys(o.parts).length || o.total)
+  .sort((a, b) => (b.date + b.cmd).localeCompare(a.date + a.cmd, 'fr', { numeric: true }));
+for (const o of listeCommandes) for (const [id, a] of Object.entries(o.parts)) if (stats[id] && a > 0) stats[id].commandes += 1;
 
 const cumulAt = (id, n) => stats[id].semaines.slice(0, n).reduce((a, b) => a + b, 0);
 const rankAt = (n) => {
@@ -196,6 +228,7 @@ const race = {
   demo: DEMO,
   titre: cfg.titre,
   misAJour: new Date().toISOString(),
+  direct: DIRECT,
   saison: { debut, fin, terminee, prochaineCourse: terminee ? addDays(refDate, 1) : null, semaine: k, semainesTotal: allWeeks.length,
     derniereSemaine: k ? (done[k - 1] < debut ? debut : done[k - 1]) : null, jours: joursMois, avancement: avancementAt(k) },
   compagniePct: cfg.afficherObjectifCompagniePourTous ? totalCompagnie / objectifMois : null,
@@ -221,18 +254,27 @@ const basePayload = (v) => {
     objectifPerso, historique: s.semaines, semaines: done.map((w) => (w < debut ? debut : w)),
   };
 };
+const mesCommandes = (v) => listeCommandes.filter((o) => o.parts[v.id] !== undefined);
 const compagnie = { total: totalCompagnie, objectif: objectifMois, projection: k ? totalCompagnie / avancementAt(k) : 0 };
 // chiffresVisiblesPourTous : chaque vendeur voit aussi les chiffres de toute l'équipe.
 const vendeurPayload = (v) => cfg.chiffresVisiblesPourTous
-  ? { ...basePayload(v), equipe: { compagnie, vendeurs: cfg.vendeurs.map(basePayload) } }
-  : basePayload(v);
+  ? { ...basePayload(v), commandesListe: mesCommandes(v), equipe: { compagnie, vendeurs: cfg.vendeurs.map(basePayload), commandesListe: listeCommandes } }
+  : { ...basePayload(v), commandesListe: mesCommandes(v) };
 const adminPayload = {
   role: 'admin',
   compagnie,
   vendeurs: cfg.vendeurs.map(basePayload),
+  commandesListe: listeCommandes,
   nonAttribue: Object.entries(nonAttribue).map(([nom, total]) => ({ nom, total })),
   semaines: done.map((w) => (w < debut ? debut : w)),
 };
+
+// Rien de neuf depuis la dernière lecture : on n'écrit rien (pas de publication inutile).
+const empreinte = (await subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify({ ...race, misAJour: null, codes, a: adminPayload, v: cfg.vendeurs.map(vendeurPayload) })))) ;
+const emp = Buffer.from(empreinte).toString('hex');
+const empFile = new URL('data/empreinte.txt', ROOT);
+const ancienne = await readFile(empFile, 'utf8').catch(() => '');
+if (!DEMO && ancienne.trim() === emp) { console.log('Aucune nouvelle vente : rien à publier.'); process.exit(0); }
 
 const salt = webcrypto.getRandomValues(new Uint8Array(16));
 const entries = [];
@@ -245,6 +287,7 @@ entries.sort(() => webcrypto.getRandomValues(new Uint8Array(1))[0] - 128); // or
 
 await mkdir(new URL('data/', ROOT), { recursive: true });
 await writeFile(new URL('data/race.json', ROOT), JSON.stringify(race, null, 2));
+if (!DEMO) await writeFile(empFile, emp + '\n');
 await writeFile(new URL('data/vault.json', ROOT), JSON.stringify({ salt: b64(salt), iterations: ITERATIONS, entries }, null, 2));
 
 console.log(`Semaines terminées : ${k}/${allWeeks.length} · ventes du mois : ${totalCompagnie.toFixed(2)} $`);
