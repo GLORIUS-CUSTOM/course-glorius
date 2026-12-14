@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: '17 10 * * 1'   # chaque lundi vers 6 h 17 (heure de l'Est), après la semaine terminée
     - cron: '17 10 1,2 * *'  # le 1er (resultat final du mois) et le 2 (depart de la nouvelle course)
+    - cron: '*/15 11-23 * * *' # en direct : toutes les 15 min, de 6 h à 19 h (heure de l'Est)
+    - cron: '*/15 0-3 * * *'   # en direct : toutes les 15 min, de 19 h à 23 h (heure de l'Est)
   workflow_dispatch:         # bouton « Run workflow » pour une mise à jour manuelle
     inputs:
       tester_shopify:
@@ -39,6 +41,6 @@ jobs:
         run: |
           git config user.name "course-glorius"
           git config user.email "course-glorius@users.noreply.github.com"
-          git add data/race.json data/vault.json
-          git commit -m "Course : mise à jour du $(date +%F)" || echo "Rien de nouveau"
+          git add data/race.json data/vault.json data/empreinte.txt 2>/dev/null || git add data/race.json data/vault.json
+          git commit -m "Course : mise à jour du $(date +%F) $(date +%H:%M)" || echo "Rien de nouveau"
           git push
