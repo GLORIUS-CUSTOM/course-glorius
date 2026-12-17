@@ -1,7 +1,7 @@
 {
   "demo": false,
   "titre": "La Course GLORIUS",
-  "misAJour": "2026-12-16T20:10:10.016Z",
+  "misAJour": "2026-12-17T01:25:44.567Z",
   "direct": true,
   "saison": {
     "debut": "2026-12-01",
@@ -43,7 +43,7 @@
       "animal": "elephant",
       "couleur": "#5d6876",
       "couloir": 2,
-      "position": 0.13719846005093525,
+      "position": 0.15620396222086277,
       "positionPrec": 0.09245000815189526,
       "rang": 3,
       "rangPrec": 3
