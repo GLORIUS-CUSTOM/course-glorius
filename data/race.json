@@ -1,7 +1,7 @@
 {
   "demo": false,
   "titre": "La Course GLORIUS",
-  "misAJour": "2026-12-24T05:18:59.982Z",
+  "misAJour": "2026-12-24T22:12:48.478Z",
   "direct": true,
   "saison": {
     "debut": "2026-12-01",
@@ -18,9 +18,9 @@
   "faits": {
     "meneur": "alec",
     "serieTete": 4,
-    "sprint": "pat",
-    "remontee": null,
-    "remonteeRangs": 0,
+    "sprint": "jf",
+    "remontee": "jf",
+    "remonteeRangs": 1,
     "photoFinish": false
   },
   "vendeurs": [
@@ -45,7 +45,7 @@
       "couloir": 2,
       "position": 0.2595869900481179,
       "positionPrec": 0.22800091935264277,
-      "rang": 3,
+      "rang": 4,
       "rangPrec": 3
     },
     {
@@ -67,9 +67,9 @@
       "animal": "abeille",
       "couleur": "#b8902c",
       "couloir": 4,
-      "position": 0.1287354525925776,
+      "position": 0.34112565282024315,
       "positionPrec": 0.11208405013826116,
-      "rang": 4,
+      "rang": 3,
       "rangPrec": 4
     },
     {
