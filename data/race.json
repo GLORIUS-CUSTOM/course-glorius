@@ -1,7 +1,7 @@
 {
   "demo": false,
   "titre": "La Course GLORIUS",
-  "misAJour": "2026-12-27T17:17:25.385Z",
+  "misAJour": "2026-12-27T21:32:32.190Z",
   "direct": true,
   "saison": {
     "debut": "2026-12-01",
@@ -67,7 +67,7 @@
       "animal": "abeille",
       "couleur": "#b8902c",
       "couloir": 4,
-      "position": 0.3837663594227736,
+      "position": 0.4293970665029361,
       "positionPrec": 0.11208405013826116,
       "rang": 3,
       "rangPrec": 4
