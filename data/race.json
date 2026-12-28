@@ -1,26 +1,26 @@
 {
   "demo": false,
   "titre": "La Course GLORIUS",
-  "misAJour": "2026-12-27T21:32:32.190Z",
+  "misAJour": "2026-12-28T05:15:43.811Z",
   "direct": true,
   "saison": {
     "debut": "2026-12-01",
     "fin": "2026-12-31",
     "terminee": false,
     "prochaineCourse": null,
-    "semaine": 4,
+    "semaine": 5,
     "semainesTotal": 5,
-    "derniereSemaine": "2026-12-21",
+    "derniereSemaine": "2026-12-28",
     "jours": 31,
-    "avancement": 0.8709677419354839
+    "avancement": 0.9032258064516129
   },
   "compagniePct": null,
   "faits": {
     "meneur": "alec",
-    "serieTete": 4,
-    "sprint": "jf",
-    "remontee": "jf",
-    "remonteeRangs": 1,
+    "serieTete": 5,
+    "sprint": null,
+    "remontee": null,
+    "remonteeRangs": 0,
     "photoFinish": false
   },
   "vendeurs": [
@@ -31,8 +31,8 @@
       "animal": "tortue",
       "couleur": "#3d6b52",
       "couloir": 1,
-      "position": 0.6140086196989502,
-      "positionPrec": 0.4122667109922919,
+      "position": 0.6367496796878002,
+      "positionPrec": 0.6140086196989502,
       "rang": 2,
       "rangPrec": 2
     },
@@ -43,10 +43,10 @@
       "animal": "elephant",
       "couleur": "#5d6876",
       "couloir": 2,
-      "position": 0.29203536380413264,
-      "positionPrec": 0.22800091935264277,
+      "position": 0.3028514883894709,
+      "positionPrec": 0.29203536380413264,
       "rang": 4,
-      "rangPrec": 3
+      "rangPrec": 4
     },
     {
       "id": "alec",
@@ -55,8 +55,8 @@
       "animal": "paresseux",
       "couleur": "#7a6248",
       "couloir": 3,
-      "position": 0.8709677419354839,
-      "positionPrec": 0.6451612903225806,
+      "position": 0.9032258064516129,
+      "positionPrec": 0.8709677419354839,
       "rang": 1,
       "rangPrec": 1
     },
@@ -67,10 +67,10 @@
       "animal": "abeille",
       "couleur": "#b8902c",
       "couloir": 4,
-      "position": 0.4293970665029361,
-      "positionPrec": 0.11208405013826116,
+      "position": 0.4453006615586004,
+      "positionPrec": 0.4293970665029361,
       "rang": 3,
-      "rangPrec": 4
+      "rangPrec": 3
     },
     {
       "id": "julie",
