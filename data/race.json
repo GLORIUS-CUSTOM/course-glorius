@@ -1,7 +1,7 @@
 {
   "demo": false,
   "titre": "La Course GLORIUS",
-  "misAJour": "2026-12-30T05:27:44.946Z",
+  "misAJour": "2026-12-31T05:29:26.508Z",
   "direct": true,
   "saison": {
     "debut": "2026-12-01",
@@ -12,7 +12,7 @@
     "semainesTotal": 5,
     "derniereSemaine": "2026-12-28",
     "jours": 31,
-    "avancement": 0.967741935483871
+    "avancement": 1
   },
   "compagniePct": null,
   "faits": {
@@ -31,7 +31,7 @@
       "animal": "tortue",
       "couleur": "#3d6b52",
       "couloir": 1,
-      "position": 0.6822317996655002,
+      "position": 0.7049728596543502,
       "positionPrec": 0.6140086196989502,
       "rang": 2,
       "rangPrec": 2
@@ -43,7 +43,7 @@
       "animal": "elephant",
       "couleur": "#5d6876",
       "couloir": 2,
-      "position": 0.32448373756014737,
+      "position": 0.3352998621454856,
       "positionPrec": 0.29203536380413264,
       "rang": 4,
       "rangPrec": 4
@@ -55,7 +55,7 @@
       "animal": "paresseux",
       "couleur": "#7a6248",
       "couloir": 3,
-      "position": 0.967741935483871,
+      "position": 1,
       "positionPrec": 0.8709677419354839,
       "rang": 1,
       "rangPrec": 1
@@ -67,7 +67,7 @@
       "animal": "abeille",
       "couleur": "#b8902c",
       "couloir": 4,
-      "position": 0.5619164385663927,
+      "position": 0.5806469865186058,
       "positionPrec": 0.4293970665029361,
       "rang": 3,
       "rangPrec": 3
