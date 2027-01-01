@@ -1,13 +1,13 @@
 {
   "demo": false,
   "titre": "La Course GLORIUS",
-  "misAJour": "2026-12-31T05:29:26.508Z",
+  "misAJour": "2027-01-01T05:50:23.738Z",
   "direct": true,
   "saison": {
     "debut": "2026-12-01",
     "fin": "2026-12-31",
-    "terminee": false,
-    "prochaineCourse": null,
+    "terminee": true,
+    "prochaineCourse": "2027-01-02",
     "semaine": 5,
     "semainesTotal": 5,
     "derniereSemaine": "2026-12-28",
