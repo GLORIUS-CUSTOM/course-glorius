@@ -1,24 +1,24 @@
 {
   "demo": false,
   "titre": "La Course GLORIUS",
-  "misAJour": "2027-01-01T05:50:23.738Z",
+  "misAJour": "2027-01-02T05:17:37.426Z",
   "direct": true,
   "saison": {
-    "debut": "2026-12-01",
-    "fin": "2026-12-31",
-    "terminee": true,
-    "prochaineCourse": "2027-01-02",
-    "semaine": 5,
+    "debut": "2027-01-01",
+    "fin": "2027-01-31",
+    "terminee": false,
+    "prochaineCourse": null,
+    "semaine": 1,
     "semainesTotal": 5,
-    "derniereSemaine": "2026-12-28",
+    "derniereSemaine": "2027-01-01",
     "jours": 31,
-    "avancement": 1
+    "avancement": 0.06451612903225806
   },
   "compagniePct": null,
   "faits": {
-    "meneur": "alec",
-    "serieTete": 5,
-    "sprint": "jf",
+    "meneur": null,
+    "serieTete": 0,
+    "sprint": null,
     "remontee": null,
     "remonteeRangs": 0,
     "photoFinish": false
@@ -31,10 +31,10 @@
       "animal": "tortue",
       "couleur": "#3d6b52",
       "couloir": 1,
-      "position": 0.7049728596543502,
-      "positionPrec": 0.6140086196989502,
-      "rang": 2,
-      "rangPrec": 2
+      "position": 0,
+      "positionPrec": 0,
+      "rang": 1,
+      "rangPrec": null
     },
     {
       "id": "vinny",
@@ -43,10 +43,10 @@
       "animal": "elephant",
       "couleur": "#5d6876",
       "couloir": 2,
-      "position": 0.3352998621454856,
-      "positionPrec": 0.29203536380413264,
-      "rang": 4,
-      "rangPrec": 4
+      "position": 0,
+      "positionPrec": 0,
+      "rang": 1,
+      "rangPrec": null
     },
     {
       "id": "alec",
@@ -55,10 +55,10 @@
       "animal": "paresseux",
       "couleur": "#7a6248",
       "couloir": 3,
-      "position": 1,
-      "positionPrec": 0.8709677419354839,
+      "position": 0,
+      "positionPrec": 0,
       "rang": 1,
-      "rangPrec": 1
+      "rangPrec": null
     },
     {
       "id": "jf",
@@ -67,10 +67,10 @@
       "animal": "abeille",
       "couleur": "#b8902c",
       "couloir": 4,
-      "position": 0.5806469865186058,
-      "positionPrec": 0.4293970665029361,
-      "rang": 3,
-      "rangPrec": 3
+      "position": 0,
+      "positionPrec": 0,
+      "rang": 1,
+      "rangPrec": null
     },
     {
       "id": "julie",
@@ -81,8 +81,8 @@
       "couloir": 5,
       "position": 0,
       "positionPrec": 0,
-      "rang": 5,
-      "rangPrec": 5
+      "rang": 1,
+      "rangPrec": null
     }
   ]
 }
